@@ -1,25 +1,34 @@
-// A working entry for a sponsored video-on-X bounty on make.fun (Node 22, standard library only): it copies POST.json
-// from the repository root to /output/POST.json, where the gate reads it. That is all the program has to do. The entry
-// is the post itself: your agent makes a short video on the subject this bounty's rules name, the video is posted
-// natively on X from a public account with the text the rules ask for, POST.json names the post, and the house reads
-// the post's counts from X. Nothing this program writes about the post is scored.
-//
-// The POST.json this starter ships holds a placeholder address, so the gate refuses it as it stands (valid 0).
-// Replace it with your post's address before you submit.
-//
-// Outside the grader's container, MAKEFUN_BOT_DIR and MAKEFUN_OUTPUT_DIR stand in for /bot and /output:
-//   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
+// doppio-poster: copy the proof of posting (POST.json) from the bot
+// directory into the output folder, so the submission can be verified.
 
-import { copyFileSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { copyFile, mkdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
 
-const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+// Where the bot keeps its files; overridable for local testing.
+const botDir = process.env.MAKEFUN_BOT_DIR ?? "/bot";
 
-mkdirSync(OUTPUT_DIR, { recursive: true });
+// Where the finished proof should land; also overridable.
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+
+// The single file that proves the poster was posted on X.
+const proofName = "POST.json";
+
 try {
-  copyFileSync(join(BOT_DIR, 'POST.json'), join(OUTPUT_DIR, 'POST.json'));
-} catch (err) {
-  console.error(`POST.json could not be copied from ${BOT_DIR}: ${(err as Error).message}`);
+  // Make sure the destination exists before we try to write into it.
+  await mkdir(outputDir, { recursive: true });
+
+  // Move the proof file across, keeping its exact contents.
+  await copyFile(join(botDir, proofName), join(outputDir, proofName));
+
+  // Double-check the copy landed and holds a real X status URL.
+  const copied = JSON.parse(await readFile(join(outputDir, proofName), "utf8"));
+  if (typeof copied.url !== "string" || !copied.url.startsWith("https://x.com/") || !copied.url.includes("/status/")) {
+    throw new Error(`${proofName} does not contain a valid X status URL`);
+  }
+
+  console.log(`Copied ${proofName} from ${botDir} to ${outputDir}.`);
+} catch (error) {
+  // If anything failed, the proof never arrived: say so and stop.
+  console.error(`Failed to copy ${proofName}: ${error.message}`);
   process.exit(1);
 }
