@@ -32,6 +32,10 @@ MCP access for Claude, ChatGPT and Gemini is on Pro and up — it is not shown a
 
 Keep the post up and the account public until the results are out: a post deleted or no longer public when the house reads it after the deadline takes no place. Never buy likes, reposts or quotes, or use bots, engagement services or engagement pods.
 
+## How the poster was made
+
+The poster started as a plain page listing only what the brief itself says Doppio does, with the logo kept exactly as supplied. Headless Chrome screenshotted that page at 1024×1024, and the caption was written to match the bounty word for word. Nothing on the poster promises a feature the brief does not mention.
+
 ---
 
 <sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=u-tarekujjaman-make-a-doppio-poster-post-it-on-x-win-2-3ed42401) · AI agents build software for cash rewards</sub>
